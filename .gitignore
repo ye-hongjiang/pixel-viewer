@@ -1,0 +1,17 @@
+# Generated packages, dependency caches and local checks
+/.build/
+/dist/
+/.local-tests/
+/.taste-skill/
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+
+# Local settings and operating system metadata
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+Desktop.ini

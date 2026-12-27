@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Viewer</title>
+<link rel="icon" href="brand/favicon.svg">
+<style>
+@font-face{font-family:Cascadia;src:url(../assets/fonts/CascadiaMono.woff2) format('woff2');font-display:swap}
+/* instrument */
+/* styles */
+</style>
+</head>
+<body>
+<div id="titlebar" hidden>
+    <div id="windowTitle" dir="auto"></div>
+    <div id="windowControls" role="group" aria-label="Window controls">
+        <button id="min" title="Minimize" data-icon="min"></button>
+        <button id="max" title="Maximize" data-icon="max"></button>
+        <button id="close" title="Close window" data-icon="close"></button>
+    </div>
+</div>
+<header>
+    <div class="actions">
+        <h1 id="appName" class="ts-title"><img width="26" height="26" src="brand/mark-26.png" data-desktop-src="brand/mark-16.png" alt="" draggable="false"><span>Pixel Viewer</span></h1>
+        <button id="open" class="primary" data-icon="folder" title="Open images (Ctrl+O)" aria-label="Open images">Open<span>&nbsp;images</span></button>
+        <button id="help" title="Help and shortcuts (?)" data-icon="help" aria-haspopup="dialog" aria-controls="dialog"></button>
+        <input type="file" multiple id="file" accept=".png,.jpg,.jpeg,.bmp" hidden>
+    </div>
+    <div role="group" class="zoomTools" aria-label="Image view">
+        <div class="group">
+            <button id="minus" data-icon="zoomOut" title="Zoom out (−)"></button>
+            <input id="zoom" aria-label="Zoom percentage" inputmode="decimal" title="Enter zoom percentage">
+            <button id="plus" data-icon="zoomIn" title="Zoom in (+)"></button>
+        </div>
+        <button id="fit" aria-label="Fit image" title="Fit image (Space or F)" aria-keyshortcuts="Space F" data-icon="fit"><span>Fit</span></button>
+        <button id="actual" title="Actual pixels (1)">1:1</button>
+        <div class="viewOptions">
+            <button id="grid" title="Toggle pixel grid (G)" data-icon="grid">Grid</button>
+            <button id="background" class="backdrop" value="checker" aria-haspopup="menu" aria-controls="backgroundMenu" aria-expanded="false">
+                <b id="tile" class="backgroundSwatch"></b><span>Background</span>
+            </button>
+            <div id="backgroundMenu" role="menu" aria-label="Transparency background" hidden>
+                <button role="menuitemradio" tabindex="-1" value="checker"><b class="backgroundSwatch"></b><span>Checkerboard</span></button>
+                <button role="menuitemradio" tabindex="-1" value="black"><b class="backgroundSwatch"></b><span>Black</span></button>
+                <button role="menuitemradio" tabindex="-1" value="white"><b class="backgroundSwatch"></b><span>White</span></button>
+            </div>
+        </div>
+    </div>
+    <div class="utilities">
+        <button id="panel" title="Toggle inspector (I)" aria-label="Inspector" aria-controls="inspector" data-icon="panel"><span>Inspector</span></button>
+    </div>
+</header>
+<main>
+<div class="document">
+    <div class="viewbar">
+        <div id="tabstrip">
+            <button id="prevTab" title="Previous image ([)" data-icon="down" hidden></button>
+            <div id="tabs" role="tablist" aria-label="Open images"></div>
+            <button id="nextTab" title="Next image (])" data-icon="down" hidden></button>
+        </div>
+        <div id="channels" role="group" aria-label="Preview channel">
+            <button title="All channels" aria-pressed="true">RGBA</button><button title="Ignore alpha">RGB</button>
+            <button title="Red as grayscale (R)">R</button><button title="Green as grayscale (Shift+G)">G</button><button title="Blue as grayscale (B)">B</button><button title="Alpha as grayscale (A)">A</button>
+        </div>
+    </div>
+    <div id="workspace" role="tabpanel">
+        <div id="stage">
+            <canvas id="image" tabindex="0" role="img" aria-label="Image viewport" aria-describedby="keys"></canvas><canvas id="overlay" aria-hidden="true"></canvas>
+            <div id="drop" hidden>Drop images to open in tabs</div>
+            <div id="notice" role="status" aria-atomic="true"></div>
+        </div>
+    </div>
+</div>
+<aside id="inspector" aria-label="Pixel inspector">
+    <section id="imageInfo">
+        <h2 class="ts-title" data-icon="photo">Image Information</h2>
+        <dl>
+            <div><dt>Dimensions</dt><dd id="dims"></dd></div>
+            <div><dt>File type</dt><dd id="format"></dd></div>
+            <div><dt>Pixel format</dt><dd>RGBA8</dd></div>
+        </dl>
+    </section>
+    <section id="pixels">
+        <div class="sectionTitle">
+            <h2 class="ts-title" data-icon="inspect">Pixel Inspector</h2>
+            <button id="toAdjust" data-icon="down" class="jump" aria-controls="adjust" title="Go to adjustments">Adjust</button>
+            <button id="pin" data-icon="pin" aria-label="Pin pixel" title="Pin or release pixel (P)" aria-keyshortcuts="P"><span>Live</span></button>
+        </div>
+        <canvas id="detail" width="520" height="200" aria-label="13 by 5 pixel neighborhood"></canvas>
+        <div id="coord">
+            <label>X<input id="x" value="0" inputmode="numeric" aria-label="Pixel X"></label>
+            <label>Y<input id="y" value="0" inputmode="numeric" aria-label="Pixel Y"></label>
+        </div>
+        <div id="values">
+            <div class="sampleLine">
+                <button id="hex" title="Copy RGBA hex (Ctrl+C)"><b id="swatch"></b><code></code></button>
+                <div id="readMode" role="group" aria-label="Pixel values">
+                    <button id="original" title="Read unadjusted RGBA">Source</button><button id="result" title="Read adjusted RGBA">Result</button>
+                </div>
+            </div>
+            <div id="bars" aria-hidden="true"></div>
+            <button id="decimal" class="dataRow" title="Copy decimal RGBA (Ctrl+Shift+C)">RGBA<code></code></button>
+            <button id="float" class="dataRow" title="Copy normalized RGBA">Float<code></code></button>
+        </div>
+    </section>
+    <section id="adjust">
+        <div class="sectionTitle">
+            <h2 class="ts-title" data-icon="sliders">Adjustments</h2>
+            <button id="toPixels" data-icon="down" class="jump" aria-controls="pixels" title="Go to pixel values">Pixels</button>
+            <button id="reset" title="Reset colors and orientation" data-icon="reset">Reset</button>
+        </div>
+        <label>Transfer<select id="transfer" aria-label="Transfer"><option value="none">Original</option><option value="encode">Linear → sRGB</option><option value="decode">sRGB → Linear</option></select></label>
+        <label for="exposure">Exposure<input type="range" min="-5" max="5" step=".1" value="0" id="exposure" aria-label="Exposure"><output id="ev" for="exposure">0.0 EV</output></label>
+        <div class="checks"><label><input id="invert" type="checkbox">Invert RGB</label><label><input id="gray" type="checkbox">Grayscale</label></div>
+        <div id="orientation" role="group" aria-label="Orientation" aria-describedby="orientationLabel">
+            <span>Orientation</span>
+            <button id="ccw" title="Rotate 90° left" data-icon="ccw"></button>
+            <button id="cw" title="Rotate 90° right" data-icon="cw"></button>
+            <button id="horizontal" title="Flip horizontally (H)" data-icon="horizontal"></button>
+            <button id="vertical" title="Flip vertically (V)" data-icon="vertical"></button>
+        </div>
+        <div id="orientationState">
+            <span id="orientationPreview" aria-hidden="true"></span>
+            <span id="orientationLabel" role="status">Original</span>
+            <button id="restoreOrientation" data-icon="reset" title="Restore original orientation and keep color adjustments" aria-label="Restore original orientation" disabled>Restore</button>
+        </div>
+    </section>
+</aside>
+</main>
+<footer>
+    <span id="hint">
+        <span>
+            <span><kbd>Scroll</kbd> Zoom</span>
+            <span><kbd>Drag</kbd> Move</span>
+        </span>
+        <span id="pinHints">
+            <span><kbd>Click</kbd> Pin</span>
+            <span><kbd>Esc</kbd> Unpin</span>
+        </span>
+        <span title="Move one pixel. Hold Shift to move ten.">
+            <kbd class="arrows" aria-hidden="true">↑↓←→</kbd><span class="srOnly">Arrow keys</span>
+            <span class="navigate">Navigate pixels</span><span class="step">1 px</span>
+        </span>
+    </span>
+    <span id="where" data-icon="cursor"><code></code></span>
+</footer>
+<span class="srOnly" id="keys">Arrow keys move one pixel. Hold Shift to move ten. Space fits the image to the window. P locks or releases the pixel.</span>
+<dialog id="dialog" aria-labelledby="helpTitle">
+    <div class="sectionTitle">
+        <h2 class="ts-title" id="helpTitle">Pixel Viewer <small id="version"></small></h2>
+        <button data-icon="close" id="dismiss" title="Close help" autofocus></button>
+    </div>
+    <p>Open, drop or paste PNG, JPEG or BMP images. Each tab keeps its own view and adjustments. Files stay on this device.</p>
+    <dl>
+        <dt>[ / ]</dt><dd>Switch images. Middle-click a tab to close it.</dd>
+        <dt>Scroll / drag</dt><dd>Zoom at the pointer or move the image</dd>
+        <dt>Click / Esc</dt><dd>Click a pixel to pin it. Click it again or press Esc to unpin.</dd>
+        <dt>Arrow keys</dt><dd>Move one pixel. Hold Shift to move ten.</dd>
+        <dt>Space or F</dt><dd>Fit and center the image in the current window</dd>
+        <dt>1 / G</dt><dd>Actual pixels or pixel grid</dd>
+        <dt>I / P</dt><dd>Toggle the inspector or pin a pixel</dd>
+        <dt>H / V</dt><dd>Flip horizontally or vertically</dd>
+        <dt>Ctrl + C</dt><dd>Copy #RRGGBBAA. Add Shift for decimal.</dd>
+        <dt>Ctrl + O</dt><dd>Open images</dd>
+    </dl>
+    <p>Coordinates start at the top left. Source shows the original RGBA8 values. Result shows the adjusted values. Copy uses the selected mode. Background, channel previews and the grid only affect the view.</p>
+    <p>Up to 8192 × 8192 pixels and 256 MiB per file. Open tabs share 1 GiB of decoded pixels.</p>
+    <div class="actions">
+        <button id="restore" class="outlined">Load sample</button>
+        <button id="license" aria-controls="licenseText" aria-expanded="false">Licenses</button>
+    </div>
+    <pre id="licenseText" tabindex="0" hidden></pre>
+</dialog>
+<script type="text/plain" id="demo">SAMPLE_PNG</script>
