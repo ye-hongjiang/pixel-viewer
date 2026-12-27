@@ -82,3 +82,20 @@ python3 -B scripts/release.py local
 本地下载表写入 `.build/downloads.md`，校验清单写入 `dist/SHA256SUMS`。两者都由 Git 忽略，运行 `local` 不会修改 README。
 
 正式发布前确认代码和资源许可、仓库归属、脚本中的 REPO 和逐包验收记录。运行 `python3 -B scripts/release.py prepare` 生成正式下载表和校验清单，并移除已识别的旧版本文件。用 `python3 -B scripts/release.py check` 复核。只有在已获得发布授权、工作区干净且 HEAD 与远端 main 一致时才执行 publish。该操作会创建草稿、上传并核对附件，最后公开 Release。
+
+## 在线版
+
+[在线使用 Pixel Viewer](https://ye-hongjiang.github.io/pixel-viewer/)。浏览器加载页面后，图片在本机解码和处理。需要完全离线使用时，可下载 Release 中的单文件 HTML。
+
+[Pages 工作流](../.github/workflows/pages.yml)在正式 Release 发布后运行。它读取 GitHub 标记为 Latest 的版本，下载对应的 `PixelViewer-版本.html`，核对 GitHub 记录的 SHA-256，再以 `index.html` 原样部署。草稿、预发布版和普通代码推送不会触发部署。下载或校验失败时，线上保留上一版。
+
+在仓库 Settings → Pages 选择 GitHub Actions。部署环境 `github-pages` 允许分支 `main` 与标签 `v*.*.*`。首次上线或需要重新同步时，在 Actions → Publish Pixel Viewer to GitHub Pages 中选择 Run workflow，在 `main` 上运行即可，无需重新发布 Release。
+
+部署完成后，可在源码根目录核对线上文件与当前发布包是否一致。
+
+```bash
+mkdir -p .local-tests
+curl -fsSL https://ye-hongjiang.github.io/pixel-viewer/ -o .local-tests/pages.html
+html=$(node -p "require('./scripts/web-path.cjs')")
+cmp .local-tests/pages.html "$html"
+```

@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://ye-hongjiang.github.io/pixel-viewer/">在线使用 Pixel Viewer</a></strong> ·
   <a href="#安装与使用">安装与使用</a> ·
   <a href="#许可与分发">许可与分发</a>
 </p>
